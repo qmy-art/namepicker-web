@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>千祢宜随机点名器</title>
+    <style>
+        :root {
+            --matcha-green: #A8C8A6;
+            --light-green: #E0F0DF;
+            --dark-green: #6B8E6C;
+        }
+
+        body {
+            font-family: 'YuGothic', 'Hiragino Kaku Gothic ProN', sans-serif;
+            background: var(--light-green);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2rem;
+        }
+
+        .container {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            width: 90%;
+            max-width: 600px;
+        }
+
+        .group-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            justify-content: center;
+        }
+
+        .group-btn {
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 25px;
+            background: var(--light-green);
+            color: var(--dark-green);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .group-btn.active {
+            background: var(--matcha-green);
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .name-display {
+            text-align: center;
+            font-size: 2.5rem;
+            margin: 2rem 0;
+            min-height: 80px;
+            color: var(--dark-green);
+            transition: opacity 0.3s ease;
+        }
+
+        .speed-control {
+            width: 80%;
+            margin: 1rem auto;
+            accent-color: var(--matcha-green);
+        }
+
+        .controls {
+            text-align: center;
+        }
+
+        #highlight {
+            font-weight: 700;
+            color: var(--dark-green);
+            font-size: 3rem;
+            transition: all 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="group-buttons">
+            <button class="group-btn" data-group="A">A层</button>
+            <button class="group-btn" data-group="B">B层</button>
+            <button class="group-btn" data-group="C">C层</button>
+        </div>
+        
+        <div class="name-display">
+            <span id="name">🍵 点击开始</span>
+        </div>
+
+        <input type="range" class="speed-control" min="1" max="100" value="50">
+        
+        <div class="controls">
+            <button class="group-btn" id="toggleBtn">开始滚动</button>
+        </div>
+    </div>
+
+    <script>
+        const students = {
+            A: ['山田太郎', '佐藤花子', '鈴木一郎', '高橋愛', '田中幸子'],
+            B: ['伊藤健', '渡辺直美', '中村俊介', '小林由美', '加藤さくら'],
+            C: ['吉田優', '山本まり', '井上拓也', '斎藤真理子', '松本勇樹']
+        };
+
+        let currentGroup = 'A';
+        let isRunning = false;
+        let intervalId = null;
+        let speed = 50;
+        const nameElement = document.getElementById('name');
+        const toggleBtn = document.getElementById('toggleBtn');
+        const speedControl = document.querySelector('.speed-control');
+
+        function init() {
+            document.querySelectorAll('.group-btn').forEach(btn => {
+                if (btn.dataset.group) {
+                    btn.addEventListener('click', handleGroupChange);
+                }
+            });
+
+            speedControl.addEventListener('input', handleSpeedChange);
+            toggleBtn.addEventListener('click', toggleRolling);
+            updateGroupButtons();
+        }
+
+        function handleGroupChange(e) {
+            const newGroup = e.target.dataset.group;
+            if (newGroup !== currentGroup) {
+                currentGroup = newGroup;
+                startRolling();
+            } else {
+                toggleRolling();
+            }
+            updateGroupButtons();
+        }
+
+        function handleSpeedChange(e) {
+            speed = e.target.value;
+            if (isRunning) {
+                clearInterval(intervalId);
+                intervalId = setInterval(updateName, 1000 / speed);
+            }
+        }
+
+        function toggleRolling() {
+            isRunning ? stopRolling() : startRolling();
+        }
+
+        function startRolling() {
+            if (!isRunning) {
+                isRunning = true;
+                toggleBtn.textContent = '停止滚动';
+                nameElement.style.opacity = '0.8';
+                nameElement.removeAttribute('id');
+                
+                intervalId = setInterval(updateName, 1000 / speed);
+            }
+        }
+
+        function stopRolling() {
+            isRunning = false;
+            clearInterval(intervalId);
+            toggleBtn.textContent = '开始滚动';
+            nameElement.style.opacity = '1';
+            nameElement.id = 'highlight';
+        }
+
+        function updateName() {
+            const groupStudents = students[currentGroup];
+            const randomIndex = Math.floor(Math.random() * groupStudents.length);
+            nameElement.textContent = groupStudents[randomIndex];
+        }
+
+        function updateGroupButtons() {
+            document.querySelectorAll('.group-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.group === currentGroup);
+            });
+        }
+
+        init();
+    </script>
+</body>
+</html>
